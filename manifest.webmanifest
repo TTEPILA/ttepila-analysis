@@ -1,6 +1,6 @@
 {
-  "name": "떼필라 체형분석",
-  "short_name": "체형분석",
+  "name": "T-바디체크",
+  "short_name": "T-바디체크",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -83,7 +83,7 @@ export function buildSheet(c) {
   const start = { solo: '강사와 상담 후 <b>개인레슨 주 2회</b>로 시작 (3개월)', mix: '<b>개인 주 1회 + 그룹 주 1~2회</b>로 시작', group: '<b>떼 베이직 그룹 수업 주 2~3회</b>로 시작' }[track.id];
 
   return `<div class="sheet">
-  <div class="hd"><b>떼필라 체형분석 결과지</b><p>${esc(c.name)} 님 · ${esc(date)}${coach ? ` · 담당 ${esc(coach)} 강사` : ''} · ${round > 1 ? round + '회차 측정' : '첫 측정'}</p></div>
+  <div class="hd"><b>T-바디체크 결과지</b><p>${esc(c.name)} 님 · ${esc(date)}${coach ? ` · 담당 ${esc(coach)} 강사` : ''} · ${round > 1 ? round + '회차 측정' : '첫 측정'}</p></div>
   <div class="sec"><div class="me"><h2>${esc(c.name)} 님의 이야기를 먼저 정리했어요</h2><div class="tags">${tags}</div>
     <p>"${esc(want)}"라고 하셨죠. ${esc(ch.left[0])}이 몸에 어떤 변화를 만들었는지, 오늘 측정으로 확인했어요.</p>${exp}${caut}</div></div>
   <div class="sec"><h3>지금 내 몸은 이래요</h3><div class="score"><div class="ring2"><svg viewBox="0 0 170 170" width="170" height="170"><circle cx="85" cy="85" r="68" fill="none" stroke="#f0d9c8" stroke-width="20"/><circle cx="85" cy="85" r="68" fill="none" stroke="#D2561C" stroke-width="20" stroke-linecap="round" stroke-dasharray="${(circ * score / 100).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 85 85)"/></svg><b>${score}</b><small>/ 100점</small></div><div><h2>${scoreLabel(score)}이에요</h2>${prevLine}<p>${phrase}.</p></div></div></div>

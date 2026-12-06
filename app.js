@@ -295,9 +295,9 @@ async function makeSheet(out) {
   fr.style.height = d.body.scrollHeight + 'px';
   const cv = await window.html2canvas(d.body, { scale: 1, backgroundColor: '#fff', windowWidth: 1080, width: 1080, height: d.body.scrollHeight });
   fr.remove();
-  const url = cv.toDataURL('image/jpeg', 0.9), fname = `떼필라_체형분석_${A.name}_${date}.jpg`;
+  const url = cv.toDataURL('image/jpeg', 0.9), fname = `T-바디체크_${A.name}_${date}.jpg`;
   const saveMsg = h('p', { class: 'st' }, '기록 저장 중…');
-  out.replaceChildren(saveMsg, h('img', { src: url, class: 'sheetimg', alt: '체형분석 결과지' }),
+  out.replaceChildren(saveMsg, h('img', { src: url, class: 'sheetimg', alt: 'T-바디체크 결과지' }),
     h('p', { class: 'hint' }, '아이패드: 이미지를 길게 눌러 ', h('b', {}, '사진에 저장'), ' → 카톡으로 전송 · PC: ', h('a', { href: url, download: fname }, '이미지 저장')),
     h('button', { class: 'ghost', onclick: () => location.reload() }, '새 회원 시작'));
   try {
