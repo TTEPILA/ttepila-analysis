@@ -147,6 +147,12 @@ export function roadmap(trackId, ctx) {
   return base.map((b, i) => ({ ...b, kind: K[i][0], kc: K[i][1], checks: next[i], arrow: i < 2 }));
 }
 
+// 12개월 기준 회원권 제안 (총 100회, 개인:그룹 배분은 본부장 확정 필요)
+export function membership(trackId) {
+  const m = { solo: [36, 64], mix: [18, 82], group: [4, 96] }[trackId];
+  return { solo: m[0], group: m[1], total: 100, months: 12 };
+}
+
 export const TRACK_TEXT = {
   solo: { title: '통증이 있을 땐 개인레슨부터', evidence: true },
   mix: { title: '내 몸에 맞춘 지도로 시작해요', evidence: true },
