@@ -138,7 +138,7 @@ function memberStep() {
     pw = h('input', { type: 'password', class: 't', placeholder: '지점 비밀번호', autocomplete: 'off' });
   br.value = A.branch || localStorage.getItem('tp_branch') || ''; if (!BRANCHES.includes(br.value)) br.value = ''; pw.value = A.pin || localStorage.getItem('tp_pin_' + br.value) || localStorage.getItem('tp_pin_last') || '';
   br.onchange = () => (pw.value = localStorage.getItem('tp_pin_' + br.value) || localStorage.getItem('tp_pin_last') || '');
-  ph.oninput = () => { const d = ph.value.replace(/D/g, '').slice(0, 8); ph.value = d.length > 4 ? d.slice(0, 4) + '-' + d.slice(4) : d; };
+  ph.oninput = () => { const d = ph.value.replace(/[^0-9]/g, '').slice(0, 8); const v = d.length > 4 ? d.slice(0, 4) + '-' + d.slice(4) : d; if (ph.value !== v) ph.value = v; };
   nm.value = A.name || ''; ph.value = (A.phone || '').replace(/^010-/, ''); co.value = A.coach || localStorage.getItem('tp_coach') || '';
   const c1 = h('input', { type: 'checkbox' }), c2 = h('input', { type: 'checkbox' }); c1.checked = !!A.cPhoto; c2.checked = !!A.cHealth;
   const info = h('div', { class: 'who' });
