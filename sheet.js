@@ -35,7 +35,7 @@ body{background:#fff !important;margin:0}.sheet{margin:0 !important}
 export function buildSheet(c) {
   const { ans: A, items, score, prev, round, track, photos, comment, coach, date } = c;
   const p = projection(score), pg = painGoal(A.pain || 0), rm = roadmap(track.id, { score, pain: A.pain || 0 });
-  const mb = membership(track.id), next = addDays(date, 28), gr = goalRows(items), ch = chain(A, items, score), expNote = experienceNote(A);
+  const mb = membership({ pain: A.pain || 0, surgeryWhen: A.surgery === '있음' ? A.surgeryWhen : '', score, pilates: A.pilates, dx: A.dx || [], goals: A.goals || [], quit: A.quit || [] }), next = addDays(date, 28), gr = goalRows(items), ch = chain(A, items, score), expNote = experienceNote(A);
   const goals = A.goals || [], want = A.want || goals[0] || '건강한 몸 만들기';
   const workText = A.work || A.workOther || '';
   const sitting = (A.work || '').startsWith('주로 앉아서');
@@ -102,7 +102,7 @@ export function buildSheet(c) {
     <div class="vs"><div class="keep"><b>꾸준히 (수업 + 집에서 5분)</b><big>${p.m12}점</big><p>12개월 뒤에도 유지하고 더 올라가요</p></div><div class="stop"><b>2~3개월 이상 쉬면</b><big>다시 내려가요</big><p>근력이 줄고 생활 습관이 돌아와 점수도 내려가기 쉬워요</p></div></div>
     <div class="why2"><div><b>${sitting ? '하루 6시간 이상 앉는 습관이 매일 되돌려요' : '수업 밖의 생활 습관이 매일 되돌려요'}</b>일주일 수업 시간보다 일상 시간이 훨씬 길어요. 수업 없는 날의 집 5분이 그 사이를 이어 줘요.</div><div><b>잠깐 쉬는 건 괜찮지만, 오래 쉬면 돌아가요</b>몇 주 쉬는 정도는 대부분 유지되지만 2~3개월 이상 쉬면 근력이 줄어든다고 알려져 있어요. 그래서 4주마다 재측정으로 확인해요.</div></div></div>
   <div class="sec"><h3>수업 없는 날은 집에서 5분 · 맨몸운동</h3><div class="home">${homes}</div><p class="tiny">통증이 있으면 바로 멈추고 강사에게 알려 주세요. 5분 운동은 수업 사이를 이어 주는 보조예요.</p></div>
-  <div class="next"><h4>${esc(c.name)} 님을 위한 운동플랜</h4><div class="mem"><small>추천 회원권 · ${mb.months}개월</small><b>개인레슨 ${mb.solo}회 + 그룹레슨 ${mb.group}회</b><span>총 ${mb.total}회 · 위 로드맵 단계 순서대로 진행해요</span></div><ol><li>${start}</li><li>수업 없는 날, 위 5분 운동 따라 하기</li><li><b>${next}</b> 첫 재측정 · 그 결과로 다음 단계를 정해요</li></ol><small>다음 측정에서 오늘보다 얼마나 달라졌는지 숫자로 보여 드릴게요.</small></div>
+  <div class="next"><h4>${esc(c.name)} 님을 위한 운동플랜</h4><div class="mem"><small>추천 회원권</small><b>${[mb.solo ? `개인레슨 ${mb.solo}회` : '', mb.group ? `그룹레슨 ${mb.group}회` : ''].filter(Boolean).join(' + ')} 이상</b><span>${mb.note}</span></div><ol><li>${start}</li><li>수업 없는 날, 위 5분 운동 따라 하기</li><li><b>${next}</b> 첫 재측정 · 그 결과로 다음 단계를 정해요</li></ol><small>다음 측정에서 오늘보다 얼마나 달라졌는지 숫자로 보여 드릴게요.</small></div>
   <div class="ft"><b>참고한 연구</b> (1:1과 그룹 수업을 직접 비교한 연구는 많지 않아, 처음 시작하는 분께 개인 지도를 권하는 부분은 현장 지도 원칙을 함께 반영했어요) · 거북목 운동 프로그램 효과 메타분석(근거 수준 낮음~보통) · 앉아 생활하는 성인의 거북목 필라테스 임상시험(J Phys Ther Sci, 2016) · 개인별 맞춤·지도 운동의 만성 요통 효과 체계적 문헌고찰(Ann Intern Med, 2005) · 근력 운동 적응과 중단 관련 연구(신경 적응, 장기 중단 시 근력 감소)<br>※ 본 결과는 운동 참고용 자세 추정치와 목표 시뮬레이션이며 의료 진단이나 효과 보장이 아닙니다. 개인의 생활습관과 운동 빈도에 따라 달라질 수 있어요.</div>
 </div>`;
 }

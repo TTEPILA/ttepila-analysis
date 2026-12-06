@@ -147,10 +147,18 @@ export function roadmap(trackId, ctx) {
   return base.map((b, i) => ({ ...b, kind: K[i][0], kc: K[i][1], checks: next[i], arrow: i < 2 }));
 }
 
-// 12개월 기준 회원권 제안 (총 100회, 개인:그룹 배분은 본부장 확정 필요)
-export function membership(trackId) {
-  const m = { solo: [36, 64], mix: [18, 82], group: [4, 96] }[trackId];
-  return { solo: m[0], group: m[1], total: 100, months: 12 };
+// 회원권 제안: 몸 상태 + 경험 + 운동목적으로 4단계 (회수는 샘플 기준, 본부장 확정 필요)
+export function membership({ pain = 0, surgeryWhen = '', score = 100, pilates = '', dx = [], goals = [], quit = [] }) {
+  const first = pilates === '처음이에요';
+  const rested = quit.length > 0 && !quit.includes('지금도 하고 있어요');
+  const hasDx = dx.some((d) => d && d !== '없음');
+  const g = goals[0] || '';
+  const heavy = pain >= 5 || surgeryWhen === '6개월 이내' || score < 55;
+  const care = pain >= 3 || hasDx || ['통증 완화', '수술 후 회복', '임신·출산 후 회복'].includes(g) || (score < 75 && goals.includes('자세·체형 교정'));
+  if (heavy) return { id: 'A', solo: 50, group: 0, note: '개인레슨 6개월 후 다시 측정해서 운동플랜을 새로 설정해요. 몸 상태에 맞춰 1:1로 먼저 안전하게 시작해요.' };
+  if (care) return { id: 'B', solo: 30, group: 50, note: '개인레슨으로 먼저 시작한 뒤, 개인 + 그룹을 병행해 봐요.' };
+  if (first || rested) return { id: 'C', solo: 10, group: 100, note: first ? '필라테스가 처음이라 한 달 정도는 개인레슨으로 내 몸을 알고 기구에 적응해요. 그러면 그룹레슨이 훨씬 더 재미있어져요.' : '오래 쉬셨기 때문에 한 달 정도는 개인레슨으로 내 몸을 다시 알고 기구에 적응해요. 그러면 그룹레슨이 훨씬 더 재미있어져요.' };
+  return { id: 'D', solo: 0, group: 100, note: '특이한 통증이 없고 필라테스 경험이 있어서 그룹레슨으로 바로 시작해도 좋아요.' };
 }
 
 export const TRACK_TEXT = {
