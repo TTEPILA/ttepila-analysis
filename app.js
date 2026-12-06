@@ -2,7 +2,7 @@ import { PoseLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@m
 import { L, ITEMS, tilt, forwardHead, shoulderShift, kneeRatio, hipY, median, grade, score as calcScore } from './metrics.js';
 import { pickTrack } from './plan.js';
 import { buildSheet, EXTRA_CSS } from './sheet.js';
-import { API } from './config.js';
+import { API, BRANCHES } from './config.js';
 
 // ───────── 상태 ─────────
 const A = { goals: [], did: [], quit: [], style: [], painAreas: [], painWhen: [], dx: [], pain: 0, surgery: '없음' };
@@ -24,15 +24,15 @@ function h(tag, props = {}, ...kids) {
 const HEAD = { head: '머리 기울기(°)', sh: '어깨 높이차(°)', hip: '골반 높이차(°)', fwd: '거북목(°)', shift: '어깨 전방이동(%)', knee: '스쿼트 무릎모임', sqhip: '스쿼트 골반비대칭(°)' };
 function localCall(action, { name, phone4, record }) {
   let all = []; try { all = JSON.parse(localStorage.getItem('ttepila_rec') || '[]'); } catch {}
-  const mine = all.filter((r) => r['회원이름'] === name && r['연락처 뒷4자리'] === phone4);
+  const mine = all.filter((r) => r['지점'] === A.branch && r['회원이름'] === name && r['연락처 뒷4자리'] === phone4);
   if (action === 'lookup') return { ok: true, count: mine.length, last: mine[mine.length - 1] || null };
-  all.push({ ...record, '회원이름': name, '연락처 뒷4자리': phone4, '회차': mine.length + 1, '측정일시': new Date().toLocaleString('sv-SE').slice(0, 16) });
+  all.push({ ...record, '지점': A.branch, '회원이름': name, '연락처 뒷4자리': phone4, '회차': mine.length + 1, '측정일시': new Date().toLocaleString('sv-SE').slice(0, 16) });
   localStorage.setItem('ttepila_rec', JSON.stringify(all));
   return { ok: true, count: mine.length + 1 };
 }
 async function call(action, payload) {
   if (!API) return localCall(action, payload);
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, pin: sessionStorage.getItem('tp_pin'), ...payload }) });
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, branch: A.branch, pin: A.pin, ...payload }) });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error === 'pin' ? '비밀번호가 맞지 않아요' : '저장소 오류: ' + j.error);
   return j;
@@ -128,19 +128,26 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = '
 // ───────── 0. 회원 확인 ─────────
 function memberStep() {
   const nm = h('input', { type: 'text', class: 't', placeholder: '홍길동' }), ph = h('input', { type: 'text', class: 't', placeholder: '1234', inputmode: 'numeric', maxlength: 4 }),
-    co = h('input', { type: 'text', class: 't', placeholder: '강사 이름' });
+    co = h('input', { type: 'text', class: 't', placeholder: '강사 이름' }),
+    br = h('select', { class: 't' }, h('option', { value: '' }, '지점을 선택하세요'), BRANCHES.map((b) => h('option', { value: b }, b))),
+    pw = h('input', { type: 'password', class: 't', placeholder: '지점 비밀번호', autocomplete: 'off' });
+  br.value = A.branch || localStorage.getItem('tp_branch') || ''; if (!BRANCHES.includes(br.value)) br.value = ''; pw.value = A.pin || sessionStorage.getItem('tp_pin_' + br.value) || '';
+  br.onchange = () => (pw.value = sessionStorage.getItem('tp_pin_' + br.value) || '');
   nm.value = A.name || ''; ph.value = A.phone4 || ''; co.value = A.coach || localStorage.getItem('tp_coach') || '';
   const c1 = h('input', { type: 'checkbox' }), c2 = h('input', { type: 'checkbox' }); c1.checked = !!A.cPhoto; c2.checked = !!A.cHealth;
   const info = h('div', { class: 'who' });
   const go = h('button', { onclick: async () => {
-    A.name = nm.value.trim(); A.phone4 = ph.value.trim(); A.coach = co.value.trim(); A.cPhoto = c1.checked; A.cHealth = c2.checked;
+    A.branch = br.value; A.pin = pw.value; A.name = nm.value.trim(); A.phone4 = ph.value.trim(); A.coach = co.value.trim(); A.cPhoto = c1.checked; A.cHealth = c2.checked;
+    if (!A.branch) return toast('지점을 선택해 주세요');
+    if (API && !A.pin) return toast('지점 비밀번호를 입력해 주세요');
     if (!A.name || !/^\d{4}$/.test(A.phone4)) return toast('이름과 연락처 뒷 4자리(숫자)를 입력해 주세요');
     if (!A.cPhoto || !A.cHealth) return toast('두 가지 동의에 모두 체크해 주세요');
-    try { localStorage.setItem('tp_coach', A.coach); } catch {}
+    try { localStorage.setItem('tp_coach', A.coach); localStorage.setItem('tp_branch', A.branch); } catch {}
     go.disabled = true; go.textContent = '확인 중…';
     try {
       const r = await call('lookup', { name: A.name, phone4: A.phone4 });
       count = r.count; last = r.last; memberOk = true;
+      if (API) try { sessionStorage.setItem('tp_pin_' + A.branch, A.pin); } catch {}
       if (!count) { A.reuse = false; stepIdx = 1; return renderStep(); }
       info.replaceChildren(h('div', { class: 'badge' }, `${count + 1}회차 측정이에요`),
         h('p', {}, `지난 측정 ${String(last['측정일시'] || '').slice(0, 10)} · ${last['체형점수'] || '-'}점`),
@@ -150,7 +157,7 @@ function memberStep() {
     } catch (e) { toast(e.message); go.disabled = false; go.textContent = '회원 확인'; }
   } }, '회원 확인');
   stage.append(h('div', { class: 'card' }, h('h2', {}, '회원 확인'), h('p', { class: 'sub' }, '이름과 연락처 뒷 4자리로 지난 측정 기록을 찾아요'),
-    h('div', { class: 'lbl' }, '회원 이름'), nm, h('div', { class: 'lbl' }, '연락처 뒷 4자리'), ph, h('div', { class: 'lbl' }, '담당 강사'), co,
+    h('div', { class: 'lbl' }, '지점'), br, API ? h('div', {}, h('div', { class: 'lbl' }, '지점 비밀번호'), pw) : null, h('div', { class: 'lbl' }, '회원 이름'), nm, h('div', { class: 'lbl' }, '연락처 뒷 4자리'), ph, h('div', { class: 'lbl' }, '담당 강사'), co,
     h('div', { class: 'consent' },
       h('label', {}, c1, ' 촬영 영상·사진 분석 및 결과지 전송에 동의합니다 (영상은 이 기기에서만 분석되고 저장되지 않아요)'),
       h('label', {}, c2, ' 통증·병력 등 건강 정보를 수업 설계 목적으로 수집·보관하는 데 동의합니다')),
@@ -308,14 +315,7 @@ function toRecord(items, sc, track, ans, date) {
 }
 
 // ───────── 시작 (비밀번호 확인 후) ─────────
-async function start() {
-  if (API && !sessionStorage.getItem('tp_pin')) {
-    const pin = h('input', { type: 'password', class: 't', placeholder: '강사 비밀번호', autocomplete: 'off' }), msg = h('p', { class: 'err' });
-    const ok = async () => { sessionStorage.setItem('tp_pin', pin.value); try { await call('lookup', { name: '-', phone4: '0000' }); renderStep(); } catch (e) { sessionStorage.removeItem('tp_pin'); msg.textContent = e.message; } };
-    pin.onkeydown = (e) => e.key === 'Enter' && ok();
-    stage.append(h('div', { class: 'card' }, h('h2', {}, '강사 로그인'), h('p', { class: 'sub' }, '회원 기록을 보호하기 위해 비밀번호가 필요해요'), pin, h('button', { onclick: ok }, '확인'), msg));
-    return;
-  }
+function start() {
   if (!API) $('mode').textContent = '※ 구글 시트 연결 전이라 기록이 이 기기에만 저장돼요';
   renderStep();
 }
