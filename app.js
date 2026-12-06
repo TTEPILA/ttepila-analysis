@@ -126,6 +126,11 @@ function renderStep() {
 function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => (t.style.display = 'none'), 2500); }
 
 // ───────── 0. 회원 확인 ─────────
+// 시트가 돌려주는 UTC 시각(…Z)을 한국 날짜로 바꿈
+function dateOf(v) {
+  v = String(v || ''); const d = /Z$/.test(v) ? new Date(v) : null;
+  return d && !isNaN(d) ? d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }) : v.slice(0, 10);
+}
 function memberStep() {
   const nm = h('input', { type: 'text', class: 't', placeholder: '홍길동' }), ph = h('input', { type: 'text', class: 't', placeholder: '1234', inputmode: 'numeric', maxlength: 4 }),
     co = h('input', { type: 'text', class: 't', placeholder: '강사 이름' }),
@@ -150,7 +155,7 @@ function memberStep() {
       if (API) try { sessionStorage.setItem('tp_pin_' + A.branch, A.pin); } catch {}
       if (!count) { A.reuse = false; stepIdx = 1; return renderStep(); }
       info.replaceChildren(h('div', { class: 'badge' }, `${count + 1}회차 측정이에요`),
-        h('p', {}, `지난 측정 ${String(last['측정일시'] || '').slice(0, 10)} · ${last['체형점수'] || '-'}점`),
+        h('p', {}, `지난 측정 ${dateOf(last['측정일시'])} · ${last['체형점수'] || '-'}점`),
         h('p', {}, '지난 문진(운동 목적·경험·생활·병력)을 그대로 쓰고 통증만 다시 물어볼까요?'),
         h('div', { class: 'two' }, h('button', { onclick: () => { reuseLast(); stepIdx = 1; renderStep(); } }, '지난 문진 그대로 사용'), h('button', { class: 'ghost', onclick: () => { A.reuse = false; stepIdx = 1; renderStep(); } }, '새로 작성')));
       go.style.display = 'none';
@@ -269,7 +274,7 @@ function allItems() { const o = {}; for (const r of Object.values(R)) Object.ass
 function prevInfo() {
   if (!last) return null;
   const items = {}; for (const [k, col] of Object.entries(HEAD)) { const v = last[col]; if (v !== '' && v != null && !isNaN(+v)) items[k] = +v; }
-  return { score: +last['체형점수'], date: String(last['측정일시'] || '').slice(0, 10), items };
+  return { score: +last['체형점수'], date: dateOf(last['측정일시']), items };
 }
 const TRACK_NAME = { solo: '개인레슨 우선(3개월 이상)', mix: '개인+그룹 병행', group: '그룹 중심' };
 
