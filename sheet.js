@@ -36,7 +36,7 @@ export function buildSheet(c) {
   const { ans: A, items, score, prev, round, track, photos, comment, coach, date } = c;
   const mb = membership({ pain: A.pain || 0, surgeryWhen: A.surgery === '있음' ? A.surgeryWhen : '', score, pilates: A.pilates, dx: A.dx || [], goals: A.goals || [], quit: A.quit || [] });
   const p = projection(score), pg = painGoal(A.pain || 0), rm = roadmap(track.id, { score, pain: A.pain || 0, mid: mb.id });
-  next = addDays(date, 28), gr = goalRows(items), ch = chain(A, items, score), expNote = experienceNote(A);
+  const next = addDays(date, 28), gr = goalRows(items), ch = chain(A, items, score), expNote = experienceNote(A);
   const goals = A.goals || [], want = A.want || goals[0] || '건강한 몸 만들기';
   const workText = A.work || A.workOther || '';
   const sitting = (A.work || '').startsWith('주로 앉아서');
