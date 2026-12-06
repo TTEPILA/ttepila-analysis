@@ -136,8 +136,8 @@ function memberStep() {
     co = h('input', { type: 'text', class: 't', placeholder: '강사 이름' }),
     br = h('select', { class: 't' }, h('option', { value: '' }, '지점을 선택하세요'), BRANCHES.map((b) => h('option', { value: b }, b))),
     pw = h('input', { type: 'password', class: 't', placeholder: '지점 비밀번호', autocomplete: 'off' });
-  br.value = A.branch || localStorage.getItem('tp_branch') || ''; if (!BRANCHES.includes(br.value)) br.value = ''; pw.value = A.pin || sessionStorage.getItem('tp_pin_' + br.value) || '';
-  br.onchange = () => (pw.value = sessionStorage.getItem('tp_pin_' + br.value) || '');
+  br.value = A.branch || localStorage.getItem('tp_branch') || ''; if (!BRANCHES.includes(br.value)) br.value = ''; pw.value = A.pin || localStorage.getItem('tp_pin_' + br.value) || localStorage.getItem('tp_pin_last') || '';
+  br.onchange = () => (pw.value = localStorage.getItem('tp_pin_' + br.value) || localStorage.getItem('tp_pin_last') || '');
   ph.oninput = () => { const d = ph.value.replace(/D/g, '').slice(0, 8); ph.value = d.length > 4 ? d.slice(0, 4) + '-' + d.slice(4) : d; };
   nm.value = A.name || ''; ph.value = (A.phone || '').replace(/^010-/, ''); co.value = A.coach || localStorage.getItem('tp_coach') || '';
   const c1 = h('input', { type: 'checkbox' }), c2 = h('input', { type: 'checkbox' }); c1.checked = !!A.cPhoto; c2.checked = !!A.cHealth;
@@ -153,7 +153,7 @@ function memberStep() {
     try {
       const r = await call('lookup', { name: A.name, phone: A.phone });
       count = r.count; last = r.last; memberOk = true;
-      if (API) try { sessionStorage.setItem('tp_pin_' + A.branch, A.pin); } catch {}
+      if (API) try { localStorage.setItem('tp_pin_' + A.branch, A.pin); localStorage.setItem('tp_pin_last', A.pin); } catch {}
       if (!count) { A.reuse = false; stepIdx = 1; return renderStep(); }
       info.replaceChildren(h('div', { class: 'badge' }, `${count + 1}회차 측정이에요`),
         h('p', {}, `지난 측정 ${dateOf(last['측정일시'])} · ${last['체형점수'] || '-'}점`),
