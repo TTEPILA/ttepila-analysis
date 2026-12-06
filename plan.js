@@ -126,7 +126,7 @@ export function experienceNote(ans) {
 
 // 수업 로드맵 3단계 (추천 유형별)
 export function roadmap(trackId, ctx) {
-  const { score, pain } = ctx;
+  const { score, pain, mid } = ctx;
   const p = projection(score), pg = painGoal(pain);
   const cond = pg ? `통증 ${Math.min(4, pg.t3)}점 이하` : '통증 없이 유지';
   const base = [
@@ -134,11 +134,13 @@ export function roadmap(trackId, ctx) {
     { range: '4~6개월', title: '자세 바로잡기', body: '약한 등·복부 근육에 힘이 붙어요', feel: '오래 앉아도 덜 뻐근하고, 사진 속 자세가 달라져요', home: '옆구리 늘리기 · 벽 천사', to: p.m6, goal: true },
     { range: '7~12개월', title: '내 것으로 굳히기', body: '근력과 습관이 자리 잡아요', feel: '수업 없는 날도 바른 자세가 유지돼요', home: '주 3회로 유지', to: p.m12 },
   ];
+  // 주 2회 기준: 개인 50회 ≈ 6개월, 개인 10회 ≈ 1개월
   const K = {
-    solo: [['개인레슨 · 주 2회', 'k1'], ['개인 1회 + 그룹 1~2회', 'k2'], ['그룹 2~3회 + 분기별 1:1', 'k3']],
-    mix: [['개인 1회 + 그룹 1~2회', 'k1'], ['그룹 2~3회 + 개인 월 1회', 'k2'], ['그룹 2~3회 + 분기별 1:1', 'k3']],
-    group: [['그룹 떼 베이직 · 주 2~3회', 'k1'], ['그룹 떼 코어 · 주 2~3회', 'k2'], ['그룹 코어→파워 + 분기별 1:1', 'k3']],
-  }[trackId];
+    A: [['개인레슨 · 주 2회', 'k1'], ['개인레슨 · 주 2회', 'k1'], ['6개월 뒤 재측정 → 운동플랜 재설정', 'k3']],
+    B: [['개인레슨 · 주 2회', 'k1'], ['개인 + 그룹 병행 · 주 2회', 'k2'], ['그룹 중심 · 주 2회 + 분기별 1:1', 'k3']],
+    C: [['첫 1개월 개인 · 이후 그룹 주 2회', 'k1'], ['그룹레슨 · 주 2회', 'k2'], ['그룹 주 2회 + 분기별 1:1', 'k3']],
+    D: [['그룹 떼 베이직 · 주 2회', 'k1'], ['그룹 떼 코어 · 주 2회', 'k2'], ['그룹 코어→파워 + 분기별 1:1', 'k3']],
+  }[mid || { solo: 'A', mix: 'B', group: 'D' }[trackId]];
   const next = {
     solo: [[`☐ ${cond}`, '☐ 기본 동작 익힘'], [pg ? '☐ 통증 2점 이하' : '☐ 통증 없이 유지', `☐ 체형 점수 ${p.m6}점`], ['☐ 점수 유지', '☐ 분기마다 1:1로 재점검']],
     mix: [['☐ 기본 동작 익힘', pg ? `☐ ${cond}` : '☐ 통증 없이 유지'], [pg ? '☐ 통증 2점 이하' : '☐ 자세 변화 확인', `☐ 체형 점수 ${p.m6}점`], ['☐ 점수 유지', '☐ 분기마다 1:1로 재점검']],
@@ -155,10 +157,10 @@ export function membership({ pain = 0, surgeryWhen = '', score = 100, pilates = 
   const g = goals[0] || '';
   const heavy = pain >= 5 || surgeryWhen === '6개월 이내' || score < 55;
   const care = pain >= 3 || hasDx || ['통증 완화', '수술 후 회복', '임신·출산 후 회복'].includes(g) || (score < 75 && goals.includes('자세·체형 교정'));
-  if (heavy) return { id: 'A', solo: 50, group: 0, note: '개인레슨 6개월 후 다시 측정해서 운동플랜을 새로 설정해요. 몸 상태에 맞춰 1:1로 먼저 안전하게 시작해요.' };
-  if (care) return { id: 'B', solo: 30, group: 50, note: '개인레슨으로 먼저 시작한 뒤, 개인 + 그룹을 병행해 봐요.' };
-  if (first || rested) return { id: 'C', solo: 10, group: 100, note: first ? '필라테스가 처음이라 한 달 정도는 개인레슨으로 내 몸을 알고 기구에 적응해요. 그러면 그룹레슨이 훨씬 더 재미있어져요.' : '오래 쉬셨기 때문에 한 달 정도는 개인레슨으로 내 몸을 다시 알고 기구에 적응해요. 그러면 그룹레슨이 훨씬 더 재미있어져요.' };
-  return { id: 'D', solo: 0, group: 100, note: '특이한 통증이 없고 필라테스 경험이 있어서 그룹레슨으로 바로 시작해도 좋아요.' };
+  if (heavy) return { id: 'A', solo: 50, group: 0, months: 6, note: '개인레슨 6개월 후 다시 측정해서 운동플랜을 새로 설정해요. 몸 상태에 맞춰 1:1로 먼저 안전하게 시작해요.' };
+  if (care) return { id: 'B', solo: 30, group: 50, months: 9, note: '개인레슨으로 먼저 시작한 뒤, 개인 + 그룹을 병행해 봐요.' };
+  if (first || rested) return { id: 'C', solo: 10, group: 100, months: 13, note: first ? '필라테스가 처음이라 한 달 정도는 개인레슨으로 내 몸을 알고 기구에 적응해요. 그러면 그룹레슨이 훨씬 더 재미있어져요.' : '오래 쉬셨기 때문에 한 달 정도는 개인레슨으로 내 몸을 다시 알고 기구에 적응해요. 그러면 그룹레슨이 훨씬 더 재미있어져요.' };
+  return { id: 'D', solo: 0, group: 100, months: 12, note: '특이한 통증이 없고 필라테스 경험이 있어서 그룹레슨으로 바로 시작해도 좋아요.' };
 }
 
 export const TRACK_TEXT = {
